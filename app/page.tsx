@@ -1,14 +1,32 @@
-// Placeholder home page — Step 5 replaces this with the real recruiter
-// path, fetching Project rows from Supabase via lib/db.ts.
+import { getAllProjects } from "@/lib/projects";
+import { ProjectRow } from "@/components/ProjectRow";
 
-export default function Home() {
+export default async function Home() {
+  const projects = await getAllProjects();
+
   return (
-    <main className="flex-1 flex items-center justify-center p-8">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">Portfolio scaffold is running</h1>
-        <p className="mt-2 text-gray-500">
-          Steps 1–2 done. Next: Step 3 — connect Supabase.
-        </p>
+    <main className="flex-1">
+      <div className="max-w-3xl mx-auto px-6 py-16">
+        <header className="mb-12">
+          <h1 className="text-2xl font-semibold text-ink">
+            Mohammed Thaqee
+          </h1>
+          <p className="mt-2 text-graphite">
+            Systems engineering &amp; full-stack development.
+          </p>
+        </header>
+
+        {projects.length === 0 ? (
+          <p className="text-graphite font-mono text-sm">
+            No projects yet.
+          </p>
+        ) : (
+          <section>
+            {projects.map((project) => (
+              <ProjectRow key={project.id} project={project} />
+            ))}
+          </section>
+        )}
       </div>
     </main>
   );
