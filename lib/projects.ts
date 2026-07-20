@@ -1,5 +1,7 @@
-import { supabase } from "./db";
+import { supabase, getServiceRoleClient } from "./db";
 import type { Project } from "./types";
+import { slugify } from "./slugify";
+import type { ExtractedProject } from "./extraction";
 
 // Supabase returns snake_case columns; the rest of the app works in
 // camelCase Project/Post shapes. This mapping is the only place that
@@ -48,4 +50,58 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   }
 
   return data ? mapRowToProject(data) : null;
+}
+
+// Thrown when the auto-generated slug already exists — kept as a
+// distinct error type so the ingest route can return 409 rather than
+// a generic 500, and the caller knows exactly what to fix (rename the
+// project title, or add a distinguishing word).
+export class SlugConflictError extends Error {
+  constructor(public slug: string) {
+    super(`A project with slug "${slug}" already exists.`);
+    this.name = "SlugConflictError";
+  }
+}
+
+// Writes a new project row from an LLM-extracted record. Uses the
+// service-role client, since the anon key (used by the read-only
+// recruiter path) has no insert privilege by design — see the RLS
+// policies from Step 3.
+export async function insertProject(
+  extracted: ExtractedProject
+): Promise<Project> {
+  const slug = slugify(extracted.title);
+
+  if (!slug) {
+    throw new Error(
+      `Could not generate a valid slug from title "${extracted.title}"`
+    );
+  }
+
+  const existing = await getProjectBySlug(slug);
+  if (existing) {
+    throw new SlugConflictError(slug);
+  }
+
+  const serviceClient = getServiceRoleClient();
+  const { data, error } = await serviceClient
+    .from("projects")
+    .insert({
+      slug,
+      title: extracted.title,
+      recruiter_summary: extracted.recruiterSummary,
+      tech_tags: extracted.techTags,
+      bullet_points: extracted.bulletPoints,
+      narrative_markdown: extracted.narrativeMarkdown,
+      code_snippets: extracted.codeSnippets,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("insertProject failed:", error.message);
+    throw new Error(`Failed to save project: ${error.message}`);
+  }
+
+  return mapRowToProject(data);
 }
