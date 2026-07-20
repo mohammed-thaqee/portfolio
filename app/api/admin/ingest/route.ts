@@ -1,20 +1,27 @@
 import { NextResponse } from "next/server";
 import { extractProjectFromText } from "@/lib/extraction";
-import { insertProject, SlugConflictError } from "@/lib/projects";
 
 // POST /api/admin/ingest
 // Auth: Authorization: Bearer <INGEST_SECRET>
 // Body: raw plain text (NOT JSON) — the messy project brain-dump itself.
 //
-// Send it from a file to avoid shell-quoting issues entirely:
+// This endpoint ONLY extracts and returns structured JSON for review —
+// it never writes to the database. Once you're happy with the output,
+// pipe the SAME file to POST /api/admin/confirm to actually save it.
+// (The response includes a couple of extra "status"/"message" fields
+// alongside the project data — /confirm ignores unknown fields, so no
+// need to manually strip them before confirming.)
+//
 //   curl.exe -X POST http://localhost:3000/api/admin/ingest \
 //     -H "Authorization: Bearer <secret>" \
-//     --data-binary "@brain-dump.txt"
+//     --data-binary "@brain-dump.txt" -o extracted.json
 //
-// Step 7: auth gate. Step 8: LLM extraction. Step 9 (this file): save
-// to Supabase. The slug is auto-generated from the title; if it
-// already exists, the request is rejected (409) rather than silently
-// overwriting or auto-renumbering — rename the title and retry.
+//   (review/edit extracted.json, then:)
+//
+//   curl.exe -X POST http://localhost:3000/api/admin/confirm \
+//     -H "Authorization: Bearer <secret>" \
+//     -H "Content-Type: application/json" \
+//     --data-binary "@extracted.json"
 
 export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -57,28 +64,9 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    const saved = await insertProject(extracted);
-    return NextResponse.json(
-      { status: "ok", message: "Project saved.", project: saved },
-      { status: 201 }
-    );
-  } catch (err) {
-    if (err instanceof SlugConflictError) {
-      return NextResponse.json(
-        {
-          error: "Slug conflict",
-          detail: err.message,
-          hint: "Rename the project title to generate a different slug, then retry.",
-        },
-        { status: 409 }
-      );
-    }
-    const message = err instanceof Error ? err.message : "Unknown save error";
-    console.error("Save failed:", message);
-    return NextResponse.json(
-      { error: "Failed to save project", detail: message },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({
+    status: "preview",
+    message: "Extraction succeeded. Nothing has been saved yet — review this file, then POST it as-is to /api/admin/confirm to save.",
+    ...extracted,
+  });
 }

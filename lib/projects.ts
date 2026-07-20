@@ -105,3 +105,21 @@ export async function insertProject(
 
   return mapRowToProject(data);
 }
+
+// Returns true if a row was actually deleted, false if no row with
+// that slug existed — lets the route distinguish 404 from 200.
+export async function deleteProjectBySlug(slug: string): Promise<boolean> {
+  const serviceClient = getServiceRoleClient();
+  const { data, error } = await serviceClient
+    .from("projects")
+    .delete()
+    .eq("slug", slug)
+    .select();
+
+  if (error) {
+    console.error("deleteProjectBySlug failed:", error.message);
+    throw new Error(`Failed to delete project "${slug}": ${error.message}`);
+  }
+
+  return (data?.length ?? 0) > 0;
+}
