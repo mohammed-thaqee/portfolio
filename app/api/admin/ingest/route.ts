@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { extractProjectFromText } from "@/lib/extraction";
+import { checkAdminAuth } from "@/lib/adminAuth";
 
 // POST /api/admin/ingest
 // Auth: Authorization: Bearer <INGEST_SECRET>
@@ -24,22 +25,8 @@ import { extractProjectFromText } from "@/lib/extraction";
 //     --data-binary "@extracted.json"
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  const expected = process.env.INGEST_SECRET;
-
-  if (!expected) {
-    console.error("INGEST_SECRET is not set in the environment.");
-    return NextResponse.json(
-      { error: "Server misconfigured: INGEST_SECRET not set" },
-      { status: 500 }
-    );
-  }
-
-  const providedToken = authHeader?.replace(/^Bearer\s+/i, "");
-
-  if (!providedToken || providedToken !== expected) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const authError = checkAdminAuth(request);
+  if (authError) return authError;
 
   const rawText = await request.text();
 

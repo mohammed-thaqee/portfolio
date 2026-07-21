@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { ExtractedProjectSchema } from "@/lib/extraction";
 import { insertProject, SlugConflictError } from "@/lib/projects";
+import { checkAdminAuth } from "@/lib/adminAuth";
 
 // POST /api/admin/confirm
 // Auth: Authorization: Bearer <INGEST_SECRET>
@@ -15,21 +16,8 @@ import { insertProject, SlugConflictError } from "@/lib/projects";
 //     --data-binary "@extracted.json"
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  const expected = process.env.INGEST_SECRET;
-
-  if (!expected) {
-    console.error("INGEST_SECRET is not set in the environment.");
-    return NextResponse.json(
-      { error: "Server misconfigured: INGEST_SECRET not set" },
-      { status: 500 }
-    );
-  }
-
-  const providedToken = authHeader?.replace(/^Bearer\s+/i, "");
-  if (!providedToken || providedToken !== expected) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const authError = checkAdminAuth(request);
+  if (authError) return authError;
 
   let body: unknown;
   try {

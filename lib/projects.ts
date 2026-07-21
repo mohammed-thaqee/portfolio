@@ -1,7 +1,7 @@
 import { supabase, getServiceRoleClient } from "./db";
 import type { Project } from "./types";
 import { slugify } from "./slugify";
-import type { ExtractedProject } from "./extraction";
+import type { ExtractedProject, UpdateProject } from "./extraction";
 
 // Supabase returns snake_case columns; the rest of the app works in
 // camelCase Project/Post shapes. This mapping is the only place that
@@ -122,4 +122,54 @@ export async function deleteProjectBySlug(slug: string): Promise<boolean> {
   }
 
   return (data?.length ?? 0) > 0;
+}
+
+// Thrown when trying to update a project that doesn't exist.
+export class ProjectNotFoundError extends Error {
+  constructor(public slug: string) {
+    super(`No project found with slug "${slug}"`);
+    this.name = "ProjectNotFoundError";
+  }
+}
+
+// Updates content fields on an existing project, keyed by its current
+// slug. Deliberately never changes the slug itself, even if `title`
+// changes — the slug is the URL, and changing it out from under an
+// edit would break any existing links to that project. Only fields
+// present in `updates` are touched; everything else stays as-is.
+export async function updateProject(
+  slug: string,
+  updates: UpdateProject
+): Promise<Project> {
+  const existing = await getProjectBySlug(slug);
+  if (!existing) {
+    throw new ProjectNotFoundError(slug);
+  }
+
+  const columnUpdates: Record<string, unknown> = {};
+  if (updates.title !== undefined) columnUpdates.title = updates.title;
+  if (updates.recruiterSummary !== undefined)
+    columnUpdates.recruiter_summary = updates.recruiterSummary;
+  if (updates.techTags !== undefined) columnUpdates.tech_tags = updates.techTags;
+  if (updates.bulletPoints !== undefined)
+    columnUpdates.bullet_points = updates.bulletPoints;
+  if (updates.narrativeMarkdown !== undefined)
+    columnUpdates.narrative_markdown = updates.narrativeMarkdown;
+  if (updates.codeSnippets !== undefined)
+    columnUpdates.code_snippets = updates.codeSnippets;
+
+  const serviceClient = getServiceRoleClient();
+  const { data, error } = await serviceClient
+    .from("projects")
+    .update(columnUpdates)
+    .eq("slug", slug)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("updateProject failed:", error.message);
+    throw new Error(`Failed to update project "${slug}": ${error.message}`);
+  }
+
+  return mapRowToProject(data);
 }
