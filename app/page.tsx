@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getAllProjects } from "@/lib/projects";
 import { ProjectRow } from "@/components/ProjectRow";
 
@@ -8,9 +9,17 @@ export default async function Home() {
     <main className="flex-1">
       <div className="max-w-3xl mx-auto px-6 py-16">
         <header className="mb-12">
-          <h1 className="text-2xl font-semibold text-ink">
-            Mohammed Thaqee
-          </h1>
+          <div className="flex items-baseline justify-between">
+            <h1 className="text-2xl font-semibold text-ink">
+              Mohammed Thaqee
+            </h1>
+            <Link
+              href="/posts"
+              className="text-sm font-mono text-graphite hover:text-signal transition-colors"
+            >
+              writing &rarr;
+            </Link>
+          </div>
           <p className="mt-2 text-graphite">
             Systems engineering &amp; full-stack development.
           </p>

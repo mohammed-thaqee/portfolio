@@ -38,12 +38,9 @@ export async function POST(request: Request) {
   try {
     const saved = await insertPost(parsedResult.data);
 
-    // Note: there is currently no public /posts page to revalidate —
-    // only "/" is revalidated here since the home page is the only
-    // place post data could theoretically surface. Add a
-    // revalidatePath(`/posts/${saved.slug}`) call here once a public
-    // post-detail page exists.
     revalidatePath("/");
+    revalidatePath("/posts");
+    revalidatePath(`/posts/${saved.slug}`);
 
     return NextResponse.json(
       { status: "ok", message: "Post saved.", post: saved },

@@ -40,3 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 brain-dump.txt
+
+# Test JSON files
+*.json
+# Added the ones needed
+!package.json
+!package-lock.json
+!tsconfig.json

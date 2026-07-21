@@ -26,6 +26,8 @@ export async function DELETE(
     }
 
     revalidatePath("/");
+    revalidatePath("/posts");
+    revalidatePath(`/posts/${slug}`);
 
     return NextResponse.json({
       status: "ok",
@@ -91,6 +93,8 @@ export async function PATCH(
     const updated = await updatePost(slug, parsedResult.data);
 
     revalidatePath("/");
+    revalidatePath("/posts");
+    revalidatePath(`/posts/${slug}`);
 
     return NextResponse.json({
       status: "ok",
