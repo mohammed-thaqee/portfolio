@@ -36,7 +36,8 @@ export async function DELETE(
       );
     }
 
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath(`/projects/${slug}`);
 
     return NextResponse.json({
@@ -115,7 +116,8 @@ export async function PATCH(
   try {
     const updated = await updateProject(slug, parsedResult.data);
 
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath(`/projects/${slug}`);
 
     return NextResponse.json({

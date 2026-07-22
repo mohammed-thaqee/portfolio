@@ -38,7 +38,8 @@ export async function POST(request: Request) {
   try {
     const saved = await insertPost(parsedResult.data);
 
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath("/posts");
     revalidatePath(`/posts/${saved.slug}`);
 

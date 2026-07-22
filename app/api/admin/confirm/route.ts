@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     // generateStaticParams) wouldn't show the new project until the
     // next deploy — this forces Next.js to re-render these paths on
     // the next request instead of serving the stale cached version.
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath(`/projects/${saved.slug}`);
 
     return NextResponse.json(

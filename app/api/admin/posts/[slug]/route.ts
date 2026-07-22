@@ -25,7 +25,8 @@ export async function DELETE(
       );
     }
 
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath("/posts");
     revalidatePath(`/posts/${slug}`);
 
@@ -92,7 +93,8 @@ export async function PATCH(
   try {
     const updated = await updatePost(slug, parsedResult.data);
 
-    revalidatePath("/");
+    revalidatePath("/recruiter");
+    revalidatePath("/sandbox");
     revalidatePath("/posts");
     revalidatePath(`/posts/${slug}`);
 
