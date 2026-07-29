@@ -1,7 +1,7 @@
 import { getAllProjects } from "@/lib/projects";
 import { getAllPosts } from "@/lib/posts";
 import { ModeSwitchLink } from "@/components/ModeSwitchLink";
-import { Terminal } from "@/components/Terminal";
+import { SandboxShell } from "@/components/SandboxShell";
 
 export default async function Sandbox() {
   const [projects, posts] = await Promise.all([getAllProjects(), getAllPosts()]);
@@ -11,7 +11,7 @@ export default async function Sandbox() {
       <div className="px-6 pt-6">
         <ModeSwitchLink variant="dark" />
       </div>
-      <Terminal projects={projects} posts={posts} />
+      <SandboxShell projects={projects} posts={posts} />
     </main>
   );
 }

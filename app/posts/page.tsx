@@ -13,7 +13,7 @@ export default async function PostsIndex() {
     <main className="flex-1">
       <div className="max-w-3xl mx-auto px-6 py-16">
         <Link
-          href="/"
+          href="/recruiter"
           className="text-sm font-mono text-graphite hover:text-signal transition-colors"
         >
           &larr; home
