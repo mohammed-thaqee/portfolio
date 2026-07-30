@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Project, Post } from "@/lib/types";
 import { Terminal } from "./Terminal";
+import { NotebookPanel } from "./NotebookPanel";
+import { filterMLProjects } from "@/lib/mlFilter";
 
 type Tab = "notebook" | "cli" | "game";
 
@@ -55,7 +57,9 @@ export function SandboxShell({
 
       <div className="flex-1 flex flex-col" key={activeTab}>
         {activeTab === "cli" && <Terminal projects={projects} posts={posts} />}
-        {activeTab === "notebook" && <StubPanel label="Notebook" />}
+        {activeTab === "notebook" && (
+          <NotebookPanel projects={filterMLProjects(projects)} />
+        )}
         {activeTab === "game" && <StubPanel label="Anomaly Hunter" />}
       </div>
     </div>
